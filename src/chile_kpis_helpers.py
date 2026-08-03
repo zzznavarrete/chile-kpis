@@ -60,6 +60,26 @@ def _ink_on(hexcol):
     return "#ffffff" if (0.2126*r + 0.7152*g + 0.0722*b) < 0.55 else INK
 
 
+def _masthead(fig, kicker, headline, subtitle=None, x0=0.055, x1=0.965, lw=2.4, hl_in=0.70):
+    """Editorial masthead with a consistent top margin and line-to-title gap.
+
+    Vertical positions are fixed in *inches from the top* so every figure's header
+    reads identically no matter its overall height (rule 0.14in down, CHILE
+    baseline 0.44in, headline 0.70in). This is the single source of the header
+    padding — never hand-place the rule/CHILE per figure."""
+    H, W = fig.get_figheight(), fig.get_figwidth()
+    yf = lambda inch: 1 - inch / H
+    fig.add_artist(plt.Line2D([x0, x1], [yf(0.14), yf(0.14)], color=ACCENT, lw=lw,
+                              transform=fig.transFigure, clip_on=False))
+    fig.text(x0, yf(0.44), "CHILE", family=SERIF, fontsize=17, color=INK, fontweight="bold", va="baseline")
+    fig.text(x0 + 0.86 / W + 0.012, yf(0.35), kicker, family=SANS, fontsize=9.5,
+             color=ACCENT, fontweight="bold", va="center")
+    fig.text(x0, yf(hl_in), headline, family=SERIF, fontsize=13, color=INK, va="baseline")
+    if subtitle:
+        fig.text(x1, yf(hl_in), subtitle, family=SERIF, fontsize=9.3, color=SECOND,
+                 style="italic", va="baseline", ha="right")
+
+
 # =============================================================================
 #  1 · KPI stat-tile header band
 # =============================================================================
@@ -166,12 +186,7 @@ def export_cascade(rows, total, title, kicker, subtitle, footnote, highlight=Non
         ax.text((x0 + x1)/2, -0.175, g.upper(), transform=trans, ha="center", va="top",
                 family=SANS, fontsize=7.5, color=SECOND, fontweight="bold")
 
-    fig.add_artist(plt.Line2D([0.06, 0.965], [0.99, 0.99], color=ACCENT, lw=2.2,
-                              transform=fig.transFigure, clip_on=False))
-    fig.text(0.06, 0.955, "CHILE", family=SERIF, fontsize=17, color=INK, fontweight="bold")
-    fig.text(0.152, 0.958, kicker, family=SANS, fontsize=9.5, color=ACCENT, fontweight="bold", va="center")
-    fig.text(0.06, 0.885, title, family=SERIF, fontsize=13, color=INK)
-    fig.text(0.965, 0.885, subtitle, family=SERIF, fontsize=9.5, color=SECOND, style="italic", ha="right")
+    _masthead(fig, kicker, title, subtitle)
     fig.text(0.06, 0.045, footnote, family=SANS, fontsize=8, color=MUTED)
     fig.text(0.965, 0.045, "Source: illustrative figures", family=SANS, fontsize=7.5, color=MUTED, ha="right")
     return fig
@@ -224,13 +239,8 @@ def trade_overview(balance, partners, highlight="China"):
     axB.tick_params(axis="both", length=0)
     axB.set_title("Top export partners", loc="left", family=SERIF, fontsize=12, color=INK, pad=12)
 
-    fig.add_artist(plt.Line2D([0.065, 0.965], [0.985, 0.985], color=ACCENT, lw=2.2,
-                              transform=fig.transFigure, clip_on=False))
-    fig.text(0.065, 0.950, "CHILE", family=SERIF, fontsize=17, color=INK, fontweight="bold")
-    fig.text(0.157, 0.953, "TRADE · 2024", family=SANS, fontsize=9.5, color=ACCENT, fontweight="bold", va="center")
-    fig.text(0.065, 0.875, "A surplus, and who buys it", family=SERIF, fontsize=13, color=INK)
-    fig.text(0.965, 0.875, "China takes nearly two of every five export dollars",
-             family=SERIF, fontsize=9.5, color=SECOND, style="italic", ha="right")
+    _masthead(fig, "TRADE · 2024", "A surplus, and who buys it",
+              "China takes nearly two of every five export dollars")
     fig.text(0.065, 0.038, "Partner bylines list main products by value.",
              family=SANS, fontsize=7.5, color=MUTED)
     fig.text(0.965, 0.038, "Source: illustrative figures", family=SANS, fontsize=7.5, color=MUTED, ha="right")
@@ -297,16 +307,12 @@ def gdp_partition(top, industry, gdp_total):
     ax.plot([mcx, mcx], [SB0, SB0-3.2], color=ACCENT, lw=1.3, zorder=2)
     ax.plot([XL, XR], [SB0-4.3, SB0-4.3], color=HAIR, lw=0.8)
     ax.text(XL, SB0-8.0, "THE KEY ASYMMETRY", family=SANS, fontsize=8, color=ACCENT, fontweight="bold", va="center")
-    ax.text(XL, SB0-12.0, "Mining is only ~13% of GDP — but generates ~60% of export revenue.",
+    ax.text(XL, SB0-12.0, "Mining is ~13% of GDP (~\\$45B) — but earns ~60% of export revenue (~\\$59B).",
             family=SERIF, fontsize=11.5, color=INK, va="center")
     ax.text(XL, SB0-15.4, "Services dominate the domestic economy; mining dominates what Chile sells abroad.",
             family=SANS, fontsize=8.5, color=SECOND, style="italic", va="center")
 
-    fig.add_artist(plt.Line2D([0.055, 0.965], [0.975, 0.975], color=ACCENT, lw=2.2,
-                              transform=fig.transFigure, clip_on=False))
-    fig.text(0.055, 0.945, "CHILE", family=SERIF, fontsize=17, color=INK, fontweight="bold")
-    fig.text(0.145, 0.948, "DEEP DIVE · GDP", family=SANS, fontsize=9.5, color=ACCENT, fontweight="bold", va="center")
-    fig.text(0.055, 0.905, "Where GDP is actually generated", family=SERIF, fontsize=13, color=INK)
+    _masthead(fig, "DEEP DIVE · GDP", "Where GDP is actually generated", hl_in=0.62)
     fig.text(0.055, 0.03, "Shares of nominal GDP (~$350B). Industry sub-shares reconciled to the sector total.",
              family=SANS, fontsize=7.5, color=MUTED)
     fig.text(0.965, 0.03, "Source: illustrative figures", family=SANS, fontsize=7.5, color=MUTED, ha="right")
@@ -401,9 +407,7 @@ def mining_deepdive(price_path):
     kpi(46, 37.5, "49,000 MT", "Production 2024", "+10.6% YoY", val_fs=15, val_color=SECOND)
     kpi(46, 27.5, "$2.9B", "Export value", "China takes 71%", val_fs=15, val_color=SECOND)
     kpi(70, 37.5, "~$14,000", "Carbonate price / MT", "battery grade", val_fs=15, val_color=SECOND)
-    ax.add_patch(Rectangle((70, 24.0), 25, 5.6, facecolor=SLATE_LT, alpha=0.18, edgecolor="none"))
-    ax.text(71.2, 27.9, "48% of world reserves", fontsize=8.6, color=INK, family=SERIF, fontweight="bold", va="center")
-    ax.text(71.2, 25.4, "— but only 2 active producers", fontsize=7.6, color=SECOND, family=SANS, style="italic", va="center")
+    # lithium world-reserves figure removed — not a settled statistic
 
     ax.text(L, 20.5, "EXPORT VALUE — COPPER STILL DWARFS LITHIUM", fontsize=7.6, color=MUTED, fontweight="bold", family=SANS, va="center")
     ax.add_patch(Rectangle((L, 16.5), (R-L), 2.4, facecolor=ACCENT, edgecolor="none", zorder=3))
@@ -431,13 +435,8 @@ def chile_concentrators(mines):
     fig = plt.figure(figsize=(9.2, 6.3))
 
     # header
-    fig.add_artist(plt.Line2D([0.055, 0.965], [0.972, 0.972], color=ACCENT, lw=2.4,
-                              transform=fig.transFigure, clip_on=False))
-    fig.text(0.055, 0.945, "CHILE", family=SERIF, fontsize=17, color=INK, fontweight="bold")
-    fig.text(0.145, 0.948, "DEEP DIVE · CONCENTRATORS", family=SANS, fontsize=9.5, color=ACCENT, fontweight="bold", va="center")
-    fig.text(0.055, 0.905, "The market is a nameable list of assets", family=SERIF, fontsize=13, color=INK)
-    fig.text(0.965, 0.905, "Chile's major copper concentrators — ten plants, one region",
-             family=SERIF, fontsize=9.3, color=SECOND, style="italic", ha="right")
+    _masthead(fig, "DEEP DIVE · MINERAL PROCESSING", "The market is a nameable list of assets",
+              "Chile's major copper concentrators — the flotation plants, one region")
 
     # left: horizontal bars, ranked by capacity
     ax = fig.add_axes([0.145, 0.135, 0.40, 0.63]); ax.set_facecolor("none")
@@ -459,9 +458,9 @@ def chile_concentrators(mines):
     for s in ("top", "right", "bottom", "left"):
         ax.spines[s].set_visible(False)
     ax.tick_params(length=0)
-    ax.set_title("Major concentrators by capacity", loc="left", family=SERIF, fontsize=11, color=INK, pad=10)
+    ax.set_title("The largest concentrators, by output", loc="left", family=SERIF, fontsize=11, color=INK, pad=10)
     fig.text(0.145, 0.075,
-             "+ Chuquicamata · Andina · Salvador · smaller operations  —  at least 10 major concentrators, clustered in the Atacama region.",
+             "+ Andina · Salvador · Ministro Hales · smaller plants  —  leach/SX-EW ops (e.g. Radomiro Tomic) excluded; ≥10 major plants, clustered in the north.",
              family=SANS, fontsize=7.4, color=SECOND)
 
     # divider between the bars and the context panel
@@ -475,7 +474,7 @@ def chile_concentrators(mines):
         fig.text(RX, yy, val, family=SERIF, fontsize=20, color=INK)
         fig.text(RX, yy - 0.050, cap_txt, family=SANS, fontsize=8, color=SECOND)
 
-    rstat(0.700, "≥10", "major concentrators — nearly all in\nthe Atacama region and the north")
+    rstat(0.700, "≥10", "major processing plants — nearly all in\nthe Atacama region and the north")
     rstat(0.560, "5 operators", "Codelco · BHP · Anglo American\nAntofagasta · Glencore")
 
     fig.add_artist(plt.Line2D([RX, 0.965], [0.430, 0.430], color=HAIR, lw=0.8, transform=fig.transFigure, clip_on=False))
@@ -486,7 +485,7 @@ def chile_concentrators(mines):
     fig.text(RX, 0.248, "and speeds technology transfer between", family=SANS, fontsize=8, color=SECOND, style="italic")
     fig.text(RX, 0.221, "competing operators.", family=SANS, fontsize=8, color=SECOND, style="italic")
 
-    fig.text(0.965, 0.03, "Capacity in kilotonnes/yr. Source: Valyu Deep Research · company reports · ICSG",
+    fig.text(0.965, 0.03, "Copper-in-concentrate, 2024 · kt (approx.). Escondida excludes ~200 kt SX-EW cathode. Source: company FY2024 reports · Cochilco",
              family=SANS, fontsize=6.8, color=MUTED, ha="right")
     return fig
 
@@ -500,13 +499,8 @@ def copper_concentration(prod, note):
     fig = plt.figure(figsize=(9.2, 5.6))
 
     # header
-    fig.add_artist(plt.Line2D([0.055, 0.965], [0.972, 0.972], color=ACCENT, lw=2.4,
-                              transform=fig.transFigure, clip_on=False))
-    fig.text(0.055, 0.945, "CHILE", family=SERIF, fontsize=17, color=INK, fontweight="bold")
-    fig.text(0.145, 0.948, "DEEP DIVE · CONCENTRATORS", family=SANS, fontsize=9.5, color=ACCENT, fontweight="bold", va="center")
-    fig.text(0.055, 0.905, "A concentrated world — and Chile leads it", family=SERIF, fontsize=13, color=INK)
-    fig.text(0.965, 0.905, "Copper mine production by country, 2025 · % of world",
-             family=SERIF, fontsize=9.3, color=SECOND, style="italic", ha="right")
+    _masthead(fig, "DEEP DIVE · MINERAL PROCESSING", "A concentrated world — and Chile leads it",
+              "Copper mine production by country, 2025 · % of world")
 
     # left (~75%): vertical production bars
     ax = fig.add_axes([0.065, 0.20, 0.60, 0.53]); ax.set_facecolor("none")
@@ -553,12 +547,13 @@ def copper_concentration(prod, note):
 # =============================================================================
 #  8 · Margin-crisis tree — root cause diagram
 # =============================================================================
-def margin_crisis_tree(erosion, causes, consequence):
+def margin_crisis_tree(erosion, causes, consequence, deck=False):
     """erosion    : list of (year, cost-advantage %), the collapsing trunk;
                  the final point is drawn dashed (a projection).
     causes     : list of (name, metric, metric_label, [descriptor lines]) — the branches.
-    consequence: (headline, [support lines]) for the outcome strip."""
-    fig = plt.figure(figsize=(9.2, 6.9))
+    consequence: (headline, [support lines]) for the outcome strip.
+    deck       : True renders a wide 16:9 canvas for slide decks."""
+    fig = plt.figure(figsize=(12.8, 6.55) if deck else (9.2, 6.9))
     ax = fig.add_axes([0, 0, 1, 1]); ax.set_xlim(0, 100); ax.set_ylim(0, 100); ax.axis("off")
 
     def node(x0, y0, w, h, face, edge=HAIR, lw=0.8):
@@ -566,13 +561,9 @@ def margin_crisis_tree(erosion, causes, consequence):
                      facecolor=face, edgecolor=edge, lw=lw, zorder=3, mutation_aspect=0.6))
 
     # header
-    fig.add_artist(plt.Line2D([0.055, 0.965], [0.972, 0.972], color=ACCENT, lw=2.4,
-                              transform=fig.transFigure, clip_on=False))
-    fig.text(0.055, 0.945, "CHILE", family=SERIF, fontsize=17, color=INK, fontweight="bold")
-    fig.text(0.155, 0.948, "DEEP DIVE · MARGIN CRISIS", family=SANS, fontsize=9.5, color=ACCENT, fontweight="bold", va="center")
-    fig.text(0.055, 0.905, "Why analytics stopped being optional", family=SERIF, fontsize=13, color=INK)
-    fig.text(0.965, 0.905, "Chile's cost moat, disaggregated into three pressures",
-             family=SERIF, fontsize=9.3, color=SECOND, style="italic", ha="right")
+    _masthead(fig, "DEEP DIVE · MARGIN CRISIS", "Why analytics stopped being optional",
+              "Chile's cost moat, disaggregated into three pressures",
+              x0=0.035 if deck else 0.055, hl_in=0.64)
 
     # ROOT node — the collapsing cost advantage
     RX0, RY0, RW, RH = 22, 74, 56, 14
@@ -640,13 +631,14 @@ def margin_crisis_tree(erosion, causes, consequence):
 # =============================================================================
 #  9 · Capital deployment & investment pipeline
 # =============================================================================
-def capital_pipeline(hero, split, codelco, milestones, takeaway):
+def capital_pipeline(hero, split, codelco, milestones, takeaway, deck=False):
     """hero       : list of (value, LABEL, [caption lines]) — three headline stats.
     split      : (brownfield %, greenfield %) share of pipeline capex.
     codelco    : (actual_label, actual $B, guidance_label, lo $B, hi $B).
     milestones : list of (value, caption) for the 2026 column.
-    takeaway   : (headline, [support lines]) for the closing strip."""
-    fig = plt.figure(figsize=(9.2, 6.6))
+    takeaway   : (headline, [support lines]) for the closing strip.
+    deck       : True renders a wide 16:9 canvas for slide decks."""
+    fig = plt.figure(figsize=(12.8, 6.55) if deck else (9.2, 6.6))
     ax = fig.add_axes([0, 0, 1, 1]); ax.set_xlim(0, 100); ax.set_ylim(0, 100); ax.axis("off")
     L, R = 5.5, 94.5
 
@@ -655,13 +647,9 @@ def capital_pipeline(hero, split, codelco, milestones, takeaway):
                      facecolor=face, edgecolor=edge, lw=lw, zorder=3, mutation_aspect=0.6))
 
     # header
-    fig.add_artist(plt.Line2D([0.055, 0.965], [0.972, 0.972], color=ACCENT, lw=2.4,
-                              transform=fig.transFigure, clip_on=False))
-    fig.text(0.055, 0.945, "CHILE", family=SERIF, fontsize=17, color=INK, fontweight="bold")
-    fig.text(0.155, 0.948, "DEEP DIVE · CAPITAL", family=SANS, fontsize=9.5, color=ACCENT, fontweight="bold", va="center")
-    fig.text(0.055, 0.905, "The response: a $105B bet on existing plants", family=SERIF, fontsize=13, color=INK)
-    fig.text(0.965, 0.905, "Capital deployment & the investment pipeline, 2025–2034",
-             family=SERIF, fontsize=9.3, color=SECOND, style="italic", ha="right")
+    _masthead(fig, "DEEP DIVE · CAPITAL", "The response: a $105B bet on existing plants",
+              "Capital deployment & the investment pipeline, 2025–2034",
+              x0=0.035 if deck else 0.055, hl_in=0.64)
 
     # hero stat band
     ax.text(L, 87.0, "THE INVESTMENT SIGNAL", family=SANS, fontsize=8, color=MUTED, fontweight="bold", va="center")
@@ -741,13 +729,8 @@ def market_structure(split, state, private, takeaway):
     L, R = 5.5, 94.5
 
     # header
-    fig.add_artist(plt.Line2D([0.055, 0.965], [0.962, 0.962], color=ACCENT, lw=2.4,
-                              transform=fig.transFigure, clip_on=False))
-    fig.text(0.055, 0.928, "CHILE", family=SERIF, fontsize=17, color=INK, fontweight="bold")
-    fig.text(0.155, 0.931, "DEEP DIVE · MARKET STRUCTURE", family=SANS, fontsize=9.5, color=ACCENT, fontweight="bold", va="center")
-    fig.text(0.055, 0.878, "One industry, two mandates", family=SERIF, fontsize=13, color=INK)
-    fig.text(0.965, 0.878, "State & private mix — who decides how the capex is spent",
-             family=SERIF, fontsize=9.3, color=SECOND, style="italic", ha="right")
+    _masthead(fig, "DEEP DIVE · MARKET STRUCTURE", "One industry, two mandates",
+              "State & private mix — who decides how the capex is spent")
 
     s_pct, p_pct = split
     s_name, s_mandate, s_capex, s_capcap = state
@@ -800,13 +783,14 @@ def market_structure(split, state, private, takeaway):
 # =============================================================================
 #  11 · Competitive landscape — insight-first zoom on the vendor market
 # =============================================================================
-def competitive_landscape(patterns, paradox, tiers, wildcard):
+def competitive_landscape(patterns, paradox, tiers, wildcard, deck=False):
     """patterns : four (num, title, [desc lines]) insight columns.
     paradox  : (claims, observed) — claims = [(value, [caption lines])],
                observed = (big value, [caption lines]).
     tiers    : three (name, members, [strength lines], proof value, [proof caption lines]).
-    wildcard : (LABEL, headline, [support lines]) for the closing strip."""
-    fig = plt.figure(figsize=(9.2, 7.2))
+    wildcard : (LABEL, headline, [support lines]) for the closing strip.
+    deck     : True renders a wide 16:9 canvas for slide decks."""
+    fig = plt.figure(figsize=(12.8, 6.55) if deck else (9.2, 7.2))
     ax = fig.add_axes([0, 0, 1, 1]); ax.set_xlim(0, 100); ax.set_ylim(0, 100); ax.axis("off")
     L, R = 5.5, 94.5
 
@@ -814,15 +798,8 @@ def competitive_landscape(patterns, paradox, tiers, wildcard):
         ax.add_patch(FancyBboxPatch((x0, y0), w, h, boxstyle="round,pad=0,rounding_size=1.4",
                      facecolor=face, edgecolor=edge, lw=lw, zorder=3, mutation_aspect=0.6))
 
-    # header
-    fig.add_artist(plt.Line2D([0.055, 0.965], [0.973, 0.973], color=ACCENT, lw=2.4,
-                              transform=fig.transFigure, clip_on=False))
-    fig.text(0.055, 0.950, "CHILE", family=SERIF, fontsize=17, color=INK, fontweight="bold")
-    fig.text(0.155, 0.9525, "DEEP DIVE · COMPETITIVE LANDSCAPE", family=SANS, fontsize=9.5,
-             color=ACCENT, fontweight="bold", va="center")
-    fig.text(0.055, 0.916, "The market no one has claimed — yet", family=SERIF, fontsize=13, color=INK)
-    fig.text(0.965, 0.916, "Honeywell's assets meet the market's moment",
-             family=SERIF, fontsize=9.3, color=SECOND, style="italic", ha="right")
+    _masthead(fig, "DEEP DIVE · COMPETITIVE LANDSCAPE", "The market no one has claimed — yet",
+              "Honeywell's assets meet the market's moment", x0=0.035 if deck else 0.055, hl_in=0.60)
 
     # band 1 — the four patterns
     ax.text(L, 88.5, "FOUR PATTERNS, ONE READING", family=SANS, fontsize=8, color=MUTED, fontweight="bold", va="center")
@@ -885,12 +862,13 @@ def competitive_landscape(patterns, paradox, tiers, wildcard):
 # =============================================================================
 #  12 · Market sizing — umbrella categories + zoom into the wedge
 # =============================================================================
-def market_sizing(segments, zoom, takeaway):
+def market_sizing(segments, zoom, takeaway, deck=False):
     """segments: list of (name, byline, value $B, value_label, proj $B or None, right_note);
                the LAST row is the highlighted sliver the zoom explodes.
     zoom    : (title, rows, note) — rows = [(year, wedge_lo, wedge_hi, total, end_label)] in $M.
-    takeaway: (LABEL, headline, [support lines])."""
-    fig = plt.figure(figsize=(9.2, 7.2))
+    takeaway: (LABEL, headline, [support lines]).
+    deck    : True renders a wide 16:9 canvas for slide decks."""
+    fig = plt.figure(figsize=(12.8, 6.55) if deck else (9.2, 7.2))
     ax = fig.add_axes([0, 0, 1, 1]); ax.set_xlim(0, 100); ax.set_ylim(0, 100); ax.axis("off")
     L, R = 5.5, 94.5
 
@@ -898,15 +876,9 @@ def market_sizing(segments, zoom, takeaway):
         ax.add_patch(FancyBboxPatch((x0, y0), w, h, boxstyle="round,pad=0,rounding_size=1.4",
                      facecolor=face, edgecolor=edge, lw=lw, zorder=3, mutation_aspect=0.6))
 
-    # header
-    fig.add_artist(plt.Line2D([0.055, 0.965], [0.973, 0.973], color=ACCENT, lw=2.4,
-                              transform=fig.transFigure, clip_on=False))
-    fig.text(0.055, 0.950, "CHILE", family=SERIF, fontsize=17, color=INK, fontweight="bold")
-    fig.text(0.155, 0.9525, "DEEP DIVE · MARKET SIZING", family=SANS, fontsize=9.5,
-             color=ACCENT, fontweight="bold", va="center")
-    fig.text(0.055, 0.916, "Billions on paper, millions in practice", family=SERIF, fontsize=13, color=INK)
-    fig.text(0.965, 0.916, "No analyst measures the concentrator wedge — so we zoom in on it",
-             family=SERIF, fontsize=9.3, color=SECOND, style="italic", ha="right")
+    _masthead(fig, "DEEP DIVE · MARKET SIZING", "Billions on paper, millions in practice",
+              "No analyst measures the concentrator wedge — so we zoom in on it",
+              x0=0.035 if deck else 0.055, hl_in=0.60)
 
     # umbrella categories (linear $B scale; ghost bars = projection, the CAGR cue)
     ax.text(L, 88.8, "WHAT THE ANALYSTS MEASURE — UMBRELLA CATEGORIES, $B",
@@ -1052,14 +1024,8 @@ def geo_hourglass(bubbles, stat_line, takeaway):
                      facecolor=face, edgecolor=edge, lw=lw, zorder=3, mutation_aspect=0.6))
 
     # header
-    fig.add_artist(plt.Line2D([0.055, 0.965], [0.970, 0.970], color=ACCENT, lw=2.4,
-                              transform=fig.transFigure, clip_on=False))
-    fig.text(0.055, 0.944, "CHILE", family=SERIF, fontsize=17, color=INK, fontweight="bold")
-    fig.text(0.155, 0.947, "DEEP DIVE · WHERE THE MONEY FLOWS", family=SANS, fontsize=9.5,
-             color=ACCENT, fontweight="bold", va="center")
-    fig.text(0.055, 0.905, "The geographic hourglass", family=SERIF, fontsize=13, color=INK)
-    fig.text(0.965, 0.905, "One hub, four satellites — the market, drawn to scale",
-             family=SERIF, fontsize=9.3, color=SECOND, style="italic", ha="right")
+    _masthead(fig, "DEEP DIVE · WHERE THE MONEY FLOWS", "The geographic hourglass",
+              "One hub, four satellites — the market, drawn to scale")
 
     ax.text(L, 86.5, "SHARE OF GLOBAL OPPORTUNITY — AREA TO SCALE · SOLID = LOWER BOUND, DASHED RING = UPPER",
             family=SANS, fontsize=8, color=MUTED, fontweight="bold", va="center")
@@ -1212,13 +1178,14 @@ def moat_walls(walls, endpoints, takeaway):
 #  16 · The moat as a core sample — strata ranked by time-to-replicate
 #  (agnostic re-imagining of the moat_walls info)
 # =============================================================================
-def moat_core(surface, strata, bedrock, evidence, takeaway):
+def moat_core(surface, strata, bedrock, evidence, takeaway, deck=False):
     """surface : (label, tag) — the technology layer, explicitly NOT a moat.
     strata  : four (name, desc, TIME TAG), shallow to deep; fills darken with depth.
     bedrock : (name, desc, TAG) — the operators' own build option, the market's floor.
     evidence: list of (y, heading, [lines]) blocks for the right-hand panel.
-    takeaway: (LABEL, headline, [support lines])."""
-    fig = plt.figure(figsize=(9.2, 7.2))
+    takeaway: (LABEL, headline, [support lines]).
+    deck    : True renders a wide 16:9 canvas for slide decks."""
+    fig = plt.figure(figsize=(12.8, 6.55) if deck else (9.2, 7.2))
     ax = fig.add_axes([0, 0, 1, 1]); ax.set_xlim(0, 100); ax.set_ylim(0, 100); ax.axis("off")
     L, R = 5.5, 94.5
     BL, BR = 8, 58
@@ -1227,15 +1194,9 @@ def moat_core(surface, strata, bedrock, evidence, takeaway):
         ax.add_patch(FancyBboxPatch((x0, y0), w, h, boxstyle="round,pad=0,rounding_size=1.4",
                      facecolor=face, edgecolor=edge, lw=lw, zorder=3, mutation_aspect=0.6))
 
-    # header
-    fig.add_artist(plt.Line2D([0.055, 0.965], [0.973, 0.973], color=ACCENT, lw=2.4,
-                              transform=fig.transFigure, clip_on=False))
-    fig.text(0.055, 0.948, "CHILE", family=SERIF, fontsize=17, color=INK, fontweight="bold")
-    fig.text(0.155, 0.9505, "DEEP DIVE · THE REAL MOAT", family=SANS, fontsize=9.5,
-             color=ACCENT, fontweight="bold", va="center")
-    fig.text(0.055, 0.914, "The moat isn't the algorithm", family=SERIF, fontsize=13, color=INK)
-    fig.text(0.965, 0.914, "The market's defenses, read like a core sample — deeper = slower to replicate",
-             family=SERIF, fontsize=9.3, color=SECOND, style="italic", ha="right")
+    _masthead(fig, "DEEP DIVE · THE REAL MOAT", "The moat isn't the algorithm",
+              "The market's defenses, read like a core sample — deeper = slower to replicate",
+              x0=0.035 if deck else 0.055, hl_in=0.58)
 
     ax.text(L, 89.0, "THE MOAT AS A CORE SAMPLE — DEPTH = TIME A RIVAL NEEDS TO REPLICATE",
             family=SANS, fontsize=8, color=MUTED, fontweight="bold", va="center")
@@ -1305,10 +1266,11 @@ def moat_core(surface, strata, bedrock, evidence, takeaway):
 # =============================================================================
 #  17 · Closing recommendations — the whole report, reduced to three moves
 # =============================================================================
-def closing_recommendations(recs, closing):
+def closing_recommendations(recs, closing, deck=False):
     """recs   : three (num, title, [bullets], anchor_value, [anchor caption lines]).
-    closing: (LABEL, headline, [support lines]) for the final strip."""
-    fig = plt.figure(figsize=(9.2, 6.8))
+    closing: (LABEL, headline, [support lines]) for the final strip.
+    deck   : True renders a wide 16:9 canvas for slide decks."""
+    fig = plt.figure(figsize=(12.8, 6.55) if deck else (9.2, 6.8))
     ax = fig.add_axes([0, 0, 1, 1]); ax.set_xlim(0, 100); ax.set_ylim(0, 100); ax.axis("off")
     L, R = 5.5, 94.5
 
@@ -1317,14 +1279,9 @@ def closing_recommendations(recs, closing):
                      facecolor=face, edgecolor=edge, lw=lw, zorder=3, mutation_aspect=0.6))
 
     # header
-    fig.add_artist(plt.Line2D([0.055, 0.965], [0.973, 0.973], color=ACCENT, lw=2.4,
-                              transform=fig.transFigure, clip_on=False))
-    fig.text(0.055, 0.945, "CHILE", family=SERIF, fontsize=17, color=INK, fontweight="bold")
-    fig.text(0.155, 0.9475, "CONCLUSIONS · NEXT STEPS", family=SANS, fontsize=9.5,
-             color=ACCENT, fontweight="bold", va="center")
-    fig.text(0.055, 0.910, "Where the money actually flows", family=SERIF, fontsize=13, color=INK)
-    fig.text(0.965, 0.910, "The whole report, reduced to three moves",
-             family=SERIF, fontsize=9.3, color=SECOND, style="italic", ha="right")
+    _masthead(fig, "CONCLUSIONS · NEXT STEPS", "Where the money actually flows",
+              "The whole report, reduced to three moves",
+              x0=0.035 if deck else 0.055, hl_in=0.62)
 
     ax.text(L, 88.3, "THREE RECOMMENDATIONS", family=SANS, fontsize=8, color=MUTED,
             fontweight="bold", va="center")
@@ -1357,5 +1314,303 @@ def closing_recommendations(recs, closing):
         ax.text(13, 10.8 - j*2.5, line, family=SANS, fontsize=7.8, color=SECOND, style="italic", va="center")
 
     fig.text(0.965, 0.016, "Source: Valyu Deep Research, section VI — conclusions restated as next steps",
+             family=SANS, fontsize=6.8, color=MUTED, ha="right")
+    return fig
+
+
+# =============================================================================
+#  18 · Mining deep-dive — WIDE 16:9 deck version
+#  Same content as mining_deepdive, re-laid-out into two symmetric halves so it
+#  fills a landscape slide. Used by the .pptx deck build.
+# =============================================================================
+def mining_deepdive_deck(price_path):
+    """Wide (16:9) deck rendering of the mining deep-dive. price_path: [(year, $/lb)]."""
+    fig = plt.figure(figsize=(12.8, 6.55))
+    ax = fig.add_axes([0, 0, 1, 1]); ax.set_xlim(0, 100); ax.set_ylim(0, 100); ax.axis("off")
+    L, R = 4.5, 95.5
+
+    def kpi(x, y, value, label, caption, val_fs=15, val_color=INK):
+        ax.text(x, y + 3.2, label.upper(), fontsize=7.4, color=MUTED, fontweight="bold", family=SANS, va="center")
+        ax.text(x, y, value, fontsize=val_fs, color=val_color, family=SERIF, va="center")
+        if caption:
+            ax.text(x, y - 3.0, caption, fontsize=7.2, color=SECOND, family=SANS, style="italic", va="center")
+
+    def share_bar(x0, x1, y, h, segments):
+        ax.add_patch(Rectangle((x0, y), x1 - x0, h, facecolor=SLATE_LT, alpha=0.35, edgecolor="none", zorder=2))
+        cx = x0
+        for frac, color in segments:
+            w = (x1 - x0) * frac
+            ax.add_patch(Rectangle((cx, y), max(w - 0.25, 0), h, facecolor=color, edgecolor="none", zorder=3))
+            cx += w
+
+    def legend(x, y, sw_col, txt, tcol):
+        ax.add_patch(Rectangle((x, y - 0.7), 0.85, 1.35, facecolor=sw_col, edgecolor="none", zorder=4))
+        ax.text(x + 1.6, y, txt, fontsize=7.0, color=tcol, family=SANS, va="center")
+
+    # header
+    _masthead(fig, "DEEP DIVE · MINING", "Everything flows from copper",
+              "Price, production and policy — one variable moves the economy", x0=0.035)
+
+    # context strip
+    ax.text(L, 76.5, "MINING IN THE ECONOMY", fontsize=8, color=MUTED, fontweight="bold", family=SANS, va="center")
+    ctx = [("12–14%", "of GDP (direct · ~20% incl. indirect)"),
+           ("57–60%", "of total exports"),
+           ("$83.2B", "FDI pipeline · 2024–33 (COCHILCO)")]
+    for (val, cap), x in zip(ctx, [L, 40, 72]):
+        ax.text(x, 72.5, val, fontsize=15, color=SECOND, family=SERIF, va="center")
+        ax.text(x, 69.3, cap, fontsize=7.4, color=MUTED, family=SANS, va="center")
+    for xd in (37, 69):
+        ax.plot([xd, xd], [69, 75], color=HAIR, lw=0.8)
+    ax.plot([L, R], [66.5, 66.5], color=HAIR, lw=0.8)
+
+    # ---- COPPER half (x 4.5..49) ----
+    ax.text(L, 63.0, "COPPER", fontsize=13, color=ACCENT, fontweight="bold", family=SERIF, va="center")
+    ax.plot([L, L + 3.2], [60.8, 60.8], color=ACCENT, lw=2.2, solid_capstyle="butt")
+    ax.text(L + 15, 63.0, "#1 producer worldwide", fontsize=8.5, color=SECOND, family=SANS, style="italic", va="center")
+    # share block
+    ax.text(L, 56.5, "GLOBAL SHARE OF OUTPUT", fontsize=7.4, color=MUTED, fontweight="bold", family=SANS, va="center")
+    ax.text(L, 48.5, "24%", fontsize=40, color=ACCENT, family=SERIF, fontweight="bold", va="center")
+    ax.text(L + 17, 51.0, "#1", fontsize=13, color=INK, family=SERIF, fontweight="bold", va="center")
+    ax.text(L + 17, 47.0, "of world\ncopper output", fontsize=7.6, color=SECOND, family=SANS, va="center", linespacing=1.3)
+    share_bar(L, 26, 40.5, 3.0, [(0.24, ACCENT), (0.14, MUTED)])
+    legend(L, 37.0, ACCENT, "Chile 24% (#1)", INK)
+    legend(L, 34.2, MUTED, "DR Congo 14% (#2)", SECOND)
+    # KPI block
+    kpi(29, 55.0, "5.4M t", "Copper production 2025", "−1.6% YoY vs 2024", val_fs=15)
+    kpi(29, 45.5, "~$50B", "Copper export value", "≈ 50% of all exports", val_fs=15)
+    ax.text(29, 40.5, "COPPER PRICE  ·  $/lb, 2026 spot", fontsize=7.2, color=MUTED, fontweight="bold", family=SANS, va="center")
+    axp = fig.add_axes([0.29, 0.275, 0.20, 0.105]); axp.set_facecolor("none")
+    yrs = [p[0] for p in price_path]; px = [p[1] for p in price_path]; xs = np.arange(len(price_path))
+    axp.plot(xs, px, color=ACCENT, lw=2, zorder=3, solid_capstyle="round")
+    axp.scatter(xs, px, s=24, color=ACCENT, zorder=4, edgecolor=PAPER, linewidth=1.4)
+    for i, p in enumerate(px):
+        axp.annotate(f"${p:.2f}", (xs[i], px[i]), textcoords="offset points", xytext=(0, 6),
+                     ha="center", fontsize=7.2, color=INK, fontweight="bold", family=SANS)
+    axp.set_xlim(-0.4, len(price_path) - 0.6); axp.set_ylim(min(px) - 0.6, max(px) + 1.1)
+    axp.set_xticks(xs); axp.set_xticklabels(yrs, fontsize=7.0, color=SECOND)
+    axp.set_yticks([]); axp.grid(False)
+    for s in ("top", "right", "left"):
+        axp.spines[s].set_visible(False)
+    axp.spines["bottom"].set_color(HAIR); axp.tick_params(length=0)
+
+    # divider
+    ax.plot([50.5, 50.5], [30, 64], color=HAIR, lw=0.8)
+
+    # ---- LITHIUM half (x 52..95.5) ----
+    LX = 52.5
+    ax.text(LX, 63.0, "LITHIUM", fontsize=11, color=SLATE, fontweight="bold", family=SERIF, va="center")
+    ax.plot([LX, LX + 2.8], [60.9, 60.9], color=SLATE, lw=2.0, solid_capstyle="butt")
+    ax.text(LX + 12, 63.0, "the emerging story", fontsize=8, color=SECOND, family=SANS, style="italic", va="center")
+    # share block
+    ax.text(LX, 56.5, "GLOBAL SHARE OF OUTPUT", fontsize=7.4, color=MUTED, fontweight="bold", family=SANS, va="center")
+    ax.text(LX, 49.0, "27%", fontsize=28, color=SLATE, family=SERIF, fontweight="bold", va="center")
+    ax.text(LX + 12, 51.0, "#2", fontsize=11, color=INK, family=SERIF, fontweight="bold", va="center")
+    ax.text(LX + 12, 47.7, "of world output", fontsize=7.6, color=SECOND, family=SANS, va="center")
+    share_bar(LX, 73, 40.5, 2.6, [(0.27, SLATE), (0.37, MUTED)])
+    legend(LX, 37.0, SLATE, "Chile 27% (#2)", INK)
+    legend(LX, 34.2, MUTED, "Australia 37% (#1)", SECOND)
+    # lithium world-reserves figure removed — not a settled statistic
+    # KPI block
+    kpi(77, 55.0, "49,000 MT", "Production 2024", "+10.6% YoY", val_fs=13, val_color=SECOND)
+    kpi(77, 45.5, "$2.9B", "Export value", "China takes 71%", val_fs=13, val_color=SECOND)
+    kpi(77, 36.0, "~$14,000", "Carbonate / MT", "battery grade", val_fs=13, val_color=SECOND)
+
+    # ---- bottom: export comparison + operators ----
+    ax.text(L, 24.6, "EXPORT VALUE — COPPER STILL DWARFS LITHIUM", fontsize=7.6, color=MUTED, fontweight="bold", family=SANS, va="center")
+    ax.add_patch(Rectangle((L, 19.8), (R - L), 2.5, facecolor=ACCENT, edgecolor="none", zorder=3))
+    ax.text(R - 0.8, 21.05, "Copper  $50B", fontsize=8, color="#ffffff", family=SANS, fontweight="bold", ha="right", va="center")
+    ax.add_patch(Rectangle((L, 16.2), (R - L) * (2.9 / 50), 2.5, facecolor=SLATE, edgecolor="none", zorder=3))
+    ax.text(L + (R - L) * (2.9 / 50) + 1.5, 17.45, "Lithium  $2.9B  (17× smaller)", fontsize=8, color=SECOND, family=SANS, va="center")
+    ax.plot([L, R], [12.8, 12.8], color=HAIR, lw=0.8)
+    ax.text(L, 9.8, "KEY OPERATORS", fontsize=7.4, color=MUTED, fontweight="bold", family=SANS, va="center")
+    ax.text(L + 13, 9.8, "Codelco (state) · BHP/Escondida · Anglo American · Antofagasta · Collahuasi · SQM · Albemarle",
+            fontsize=7.8, color=SECOND, family=SANS, va="center")
+    ax.text(L, 6.0, "Royalty (2024): 8–26% on RIOMA + 1% ad valorem; max effective ~46.5%.",
+            fontsize=7.4, color=MUTED, family=SANS, va="center")
+    fig.text(0.965, 0.028, "Sources: illustrative; 2025 output Cochilco, shares USGS/INN, copper spot metalcharts/TradingEconomics (Jul 2026)",
+             family=SANS, fontsize=6.6, color=MUTED, ha="right")
+    return fig
+
+
+# =============================================================================
+#  19 · Executive summary — the thesis in one page (deck-only exhibit)
+# =============================================================================
+def thesis_onepager(context, view_lines, moves, evidence, limit, verdict,
+                    moves_label="THREE MOVES"):
+    """context    : two framing lines (what the briefing does), pre-wrapped.
+    view_lines : the central view — hedged, pre-wrapped into lines.
+    moves      : three (num, name, sub) — named, not explained.
+    evidence   : one line on the evidence base.
+    limit      : one line on its main limitation.
+    verdict    : the single closing line."""
+    fig = plt.figure(figsize=(12.8, 6.55))
+    ax = fig.add_axes([0, 0, 1, 1]); ax.set_xlim(0, 100); ax.set_ylim(0, 100); ax.axis("off")
+    L, R = 4.5, 95.5
+
+    def node(x0, y0, w, h, face, edge=HAIR, lw=0.8):
+        ax.add_patch(FancyBboxPatch((x0, y0), w, h, boxstyle="round,pad=0,rounding_size=1.4",
+                     facecolor=face, edgecolor=edge, lw=lw, zorder=3, mutation_aspect=0.6))
+
+    _masthead(fig, "EXECUTIVE SUMMARY", "The one-page view", x0=0.035, hl_in=0.66)
+
+    # framing — what this briefing does
+    for j, line in enumerate(context):
+        ax.text(L, 83.0 - j * 3.4, line, family=SERIF, fontsize=10.5, color=SECOND, va="center")
+    ax.plot([L, R], [75.5, 75.5], color=HAIR, lw=0.8)
+
+    # the central view — hedged hero statement
+    ax.text(L, 72.0, "WHAT THE EVIDENCE SUGGESTS", family=SANS, fontsize=8, color=ACCENT, fontweight="bold", va="center")
+    ax.plot([L, L + 2.4], [69.6, 69.6], color=ACCENT, lw=2.2, solid_capstyle="butt")
+    for j, line in enumerate(view_lines):
+        ax.text(L, 65.4 - j * 4.3, line, family=SERIF, fontsize=14.5, color=INK, va="center")
+    ax.plot([L, R], [48.5, 48.5], color=HAIR, lw=0.8)
+
+    # three moves
+    ax.text(L, 45.0, moves_label, family=SANS, fontsize=8, color=MUTED, fontweight="bold", va="center")
+    colw = (R - L) / 3.0
+    for i, (num, name, sub) in enumerate(moves):
+        x = L + i * colw
+        if i > 0:
+            ax.plot([x - 3.0, x - 3.0], [27.5, 41.5], color=HAIR, lw=0.8)
+        ax.text(x, 40.0, num, family=SERIF, fontsize=17, color=SLATE_LT, fontweight="bold", va="center")
+        ax.text(x + 5.2, 40.4, name, family=SERIF, fontsize=12, color=INK, fontweight="bold", va="center")
+        ax.text(x, 34.0, sub, family=SANS, fontsize=8.2, color=SECOND, va="center")
+    ax.plot([L, R], [24.5, 24.5], color=HAIR, lw=0.8)
+
+    # evidence base & limits
+    ax.text(L, 21.2, "EVIDENCE BASE & LIMITS", family=SANS, fontsize=8, color=MUTED, fontweight="bold", va="center")
+    ax.text(L, 17.4, evidence, family=SANS, fontsize=8.4, color=SECOND, va="center")
+    ax.text(L, 14.3, limit, family=SANS, fontsize=8.4, color=SECOND, style="italic", va="center")
+
+    # verdict strip
+    node(L - 0.5, 2.5, (R - L) + 1.0, 8.0, "#f7ecec", edge="#e6c9c9", lw=0.9)
+    ax.plot([L + 1.5, L + 1.5], [3.6, 9.4], color=ACCENT, lw=2.4, solid_capstyle="butt", zorder=4)
+    ax.text(L + 3.4, 8.1, "ON BALANCE", family=SANS, fontsize=8, color=ACCENT, fontweight="bold", va="center")
+    ax.text(L + 3.4, 5.0, verdict, family=SERIF, fontsize=10.5, color=INK, va="center")
+
+    fig.text(0.965, 0.008, "Executive summary · Valyu Deep Research + first-hand mining-industry experience",
+             family=SANS, fontsize=6.8, color=MUTED, ha="right")
+    return fig
+
+
+# =============================================================================
+#  20 · The economics — capturable share & payback (deck-only exhibit)
+# =============================================================================
+def capture_economics(funnel, build, takeaway):
+    """funnel  : three (label, sublabel, value_text, midpoint, color, note) rows,
+               TAM -> SAM -> SOM; midpoint sets the bar width.
+    build   : list of (value, LABEL, caption) KPI rows for the right panel.
+    takeaway: (LABEL, headline, [support lines]) closing strip."""
+    fig = plt.figure(figsize=(12.8, 6.55))
+    ax = fig.add_axes([0, 0, 1, 1]); ax.set_xlim(0, 100); ax.set_ylim(0, 100); ax.axis("off")
+    L, R = 4.5, 95.5
+
+    def node(x0, y0, w, h, face, edge=HAIR, lw=0.8):
+        ax.add_patch(FancyBboxPatch((x0, y0), w, h, boxstyle="round,pad=0,rounding_size=1.4",
+                     facecolor=face, edgecolor=edge, lw=lw, zorder=3, mutation_aspect=0.6))
+
+    _masthead(fig, "DEEP DIVE · THE ECONOMICS", "What a committed player actually captures",
+              "From TAM to a number you can underwrite — capturable share, cost and payback",
+              x0=0.035, hl_in=0.62)
+
+    # left — the capturable-share funnel (descending bars)
+    ax.text(L, 79.5, "FROM TAM TO WHAT ONE PLAYER CAPTURES  ·  $, ILLUSTRATIVE", family=SANS,
+            fontsize=8, color=MUTED, fontweight="bold", va="center")
+    maxmid = max(r[3] for r in funnel)
+    BW = 42.0
+    ytop = [69, 53, 37]
+    for (label, sub, vtext, mid, col, note), yb in zip(funnel, ytop):
+        w = BW * mid / maxmid
+        ax.text(L, yb + 6.4, label, family=SANS, fontsize=8.3, color=INK, fontweight="bold", va="center")
+        ax.text(L, yb + 3.9, sub, family=SANS, fontsize=7.4, color=MUTED, style="italic", va="center")
+        ax.add_patch(Rectangle((L, yb - 3.0), w, 5.0, facecolor=col, edgecolor="none", zorder=3))
+        ax.text(L + w + 1.8, yb - 0.5, vtext, family=SERIF, fontsize=14.5, color=INK, va="center", zorder=5)
+        if note:
+            ax.text(L, yb - 5.6, note, family=SANS, fontsize=7.4, color=SECOND, style="italic", va="center")
+
+    # divider
+    ax.plot([59.5, 59.5], [12, 82], color=HAIR, lw=0.8)
+
+    # right — the build & the payback
+    RX = 63.0
+    ax.text(RX, 79.5, "THE BUILD & THE PAYBACK", family=SANS, fontsize=8, color=ACCENT, fontweight="bold", va="center")
+    for (val, lab, cap), yb in zip(build, [70, 56, 42]):
+        ax.text(RX, yb + 4.2, lab, family=SANS, fontsize=7.6, color=MUTED, fontweight="bold", va="center")
+        ax.text(RX, yb, val, family=SERIF, fontsize=21, color=INK, va="center")
+        ax.text(RX, yb - 3.6, cap, family=SANS, fontsize=7.6, color=SECOND, style="italic", va="center")
+    node(RX, 26, 33, 8.5, "#eef0f0", edge=SLATE_LT, lw=0.9)
+    ax.text(RX + 1.8, 31.6, "THE UNLOCK", family=SANS, fontsize=7.4, color=SLATE, fontweight="bold", va="center")
+    ax.text(RX + 1.8, 28.4, "the first flagship reference site pays for the rest", family=SANS,
+            fontsize=8.2, color=INK, style="italic", va="center")
+
+    # takeaway strip
+    t_label, t_head, t_support = takeaway
+    node(L - 0.3, 3.0, (R - L) + 0.6, 13.0, "#eef0f0", edge=SLATE_LT, lw=0.9)
+    ax.plot([L + 1.4, L + 1.4], [4.6, 14.4], color=SLATE, lw=2.4, solid_capstyle="butt", zorder=4)
+    ax.text(L + 3.2, 13.5, t_label, family=SANS, fontsize=8, color=SLATE, fontweight="bold", va="center")
+    ax.text(L + 3.2, 10.4, t_head, family=SERIF, fontsize=10.5, color=INK, va="center")
+    for j, line in enumerate(t_support):
+        ax.text(L + 3.2, 7.5 - j * 2.5, line, family=SANS, fontsize=7.8, color=SECOND, style="italic", va="center")
+
+    fig.text(0.965, 0.008, "Illustrative economics — capturable share and payback are the author's estimates, not analyst-reported",
+             family=SANS, fontsize=6.8, color=MUTED, ha="right")
+    return fig
+
+
+# =============================================================================
+#  21 · The bear case, answered — steelman + rebuttal (deck-only exhibit)
+# =============================================================================
+def counter_case(claim, bear, bull, verdict):
+    """claim  : the load-bearing claim being stressed (one line).
+    bear   : list of (title, [lines]) — the opposing reads, stated fairly.
+    bull   : list of (title, [lines]) — the rebuttals, matched 1:1 to bear.
+    verdict: (headline, [support lines]) closing strip."""
+    fig = plt.figure(figsize=(12.8, 6.55))
+    ax = fig.add_axes([0, 0, 1, 1]); ax.set_xlim(0, 100); ax.set_ylim(0, 100); ax.axis("off")
+    L, R = 4.5, 95.5
+
+    def node(x0, y0, w, h, face, edge=HAIR, lw=0.8):
+        ax.add_patch(FancyBboxPatch((x0, y0), w, h, boxstyle="round,pad=0,rounding_size=1.4",
+                     facecolor=face, edgecolor=edge, lw=lw, zorder=3, mutation_aspect=0.6))
+
+    _masthead(fig, "DEEP DIVE · STRESS TEST", "The bear case, answered",
+              "The deck's weakest point, named once — then rebutted", x0=0.035, hl_in=0.62)
+
+    # the claim under test
+    node(L - 0.3, 74.5, (R - L) + 0.6, 8.5, "#f7ecec", edge="#e6c9c9", lw=0.9)
+    ax.text(L + 2.0, 80.3, "THE LOAD-BEARING CLAIM", family=SANS, fontsize=7.6, color=ACCENT, fontweight="bold", va="center")
+    ax.text(L + 2.0, 77.0, claim, family=SERIF, fontsize=11, color=INK, va="center")
+
+    xmid = (L + R) / 2.0
+    # column headers
+    ax.text(L, 69.0, "THE BEAR CASE", family=SANS, fontsize=8.5, color=SECOND, fontweight="bold", va="center")
+    ax.text(L + 11, 69.0, "— read it against yourself", family=SANS, fontsize=7.6, color=MUTED, style="italic", va="center")
+    ax.text(xmid + 3.0, 69.0, "THE REBUTTAL", family=SANS, fontsize=8.5, color=ACCENT, fontweight="bold", va="center")
+    ax.text(xmid + 16.5, 69.0, "— why the attach still wins", family=SANS, fontsize=7.6, color=MUTED, style="italic", va="center")
+    ax.plot([xmid, xmid], [20, 66.5], color=HAIR, lw=0.8)
+
+    ytop = [63.5, 44.0]
+    for (btitle, blines), (gtitle, glines), yb in zip(bear, bull, ytop):
+        # bear (left)
+        ax.plot([L, L + 2.6], [yb, yb], color=SECOND, lw=2.2, solid_capstyle="butt")
+        ax.text(L, yb - 3.0, btitle, family=SERIF, fontsize=10.5, color=INK, fontweight="bold", va="center")
+        for j, ln in enumerate(blines):
+            ax.text(L, yb - 6.6 - j * 2.6, ln, family=SANS, fontsize=7.9, color=SECOND, va="center")
+        # bull (right)
+        ax.plot([xmid + 3.0, xmid + 5.6], [yb, yb], color=ACCENT, lw=2.4, solid_capstyle="butt")
+        ax.text(xmid + 3.0, yb - 3.0, gtitle, family=SERIF, fontsize=10.5, color=INK, fontweight="bold", va="center")
+        for j, ln in enumerate(glines):
+            ax.text(xmid + 3.0, yb - 6.6 - j * 2.6, ln, family=SANS, fontsize=7.9, color=SECOND, va="center")
+
+    # verdict strip
+    v_head, v_support = verdict
+    node(L - 0.3, 3.0, (R - L) + 0.6, 13.0, "#eef0f0", edge=SLATE_LT, lw=0.9)
+    ax.plot([L + 1.4, L + 1.4], [4.6, 14.4], color=SLATE, lw=2.4, solid_capstyle="butt", zorder=4)
+    ax.text(L + 3.2, 13.5, "THE VERDICT", family=SANS, fontsize=8, color=SLATE, fontweight="bold", va="center")
+    ax.text(L + 3.2, 10.4, v_head, family=SERIF, fontsize=10.5, color=INK, va="center")
+    for j, line in enumerate(v_support):
+        ax.text(L + 3.2, 7.5 - j * 2.5, line, family=SANS, fontsize=7.8, color=SECOND, style="italic", va="center")
+
+    fig.text(0.965, 0.008, "Counter-case per Valyu Deep Research §III–V; in-house evidence: Anglo American IROC (Mine Magazine, Oct 2024)",
              family=SANS, fontsize=6.8, color=MUTED, ha="right")
     return fig
